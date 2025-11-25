@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVault - Your Personal File Storage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Light theme (default) */
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --header-bg: #ffffff;
+            --input-bg: #ffffff;
+            --modal-bg: #ffffff;
+            --empty-state-bg: #f3f4f6;
+            --icon-color: #6b7280;
+            --hover-bg: #f3f4f6;
+            --nav-active-bg: #4f46e5;
+            --nav-active-text: #ffffff;
+            --storage-bg: #f3f4f6;
+        }
+
+        /* Dark theme */
+        body.dark-theme {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary-color: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border-color: #4b5563;
+            --success-color: #34d399;
+            --danger-color: #f87171;
+            --warning-color: #fbbf24;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --header-bg: #1f2937;
+            --input-bg: #374151;
+            --modal-bg: #1f2937;
+            --empty-state-bg: #374151;
+            --icon-color: #9ca3af;
+            --hover-bg: #374151;
+            --nav-active-bg: #4f46e5;
+            --nav-active-text: #ffffff;
+            --storage-bg: #374151;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--header-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            width: 300px;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--hover-bg);
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            transition: background-color 0.3s ease;
+        }
+
+        .storage-info {
+            background-color: var(--storage-bg);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .storage-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .storage-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .nav-link.active {
+            background-color: var(--nav-active-bg);
+            color: var(--nav-active-text);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s ease;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .upload-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* File Grid */
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .file-card {
+            background-color: var(--secondary-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .file-preview {
+            width: 100%;
+            height: 150px;
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .file-preview img,
+        .file-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-icon {
+            font-size: 3rem;
+            color: var(--icon-color);
+        }
+
+        .file-info {
+            text-align: center;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-size {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .file-actions {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .file-card:hover .file-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background-color: var(--card-bg);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn.delete:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .action-btn.download:hover {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        /* Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--modal-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transition: background-color 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 0.75rem;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(79, 70, 229, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success-color);
+        }
+
+        .toast.error i {
+            color: var(--danger-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background-color: var(--empty-state-bg);
+            border-radius: 0.75rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .search-box input {
+                width: 200px;
+            }
+
+            .file-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-cloud"></i>
+                <span>CloudVault</span>
+            </div>
+            <div class="header-actions">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search files...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="storage-info">
+                <h4>Storage</h4>
+                <p id="storageText">0 MB of 1 GB used</p>
+                <div class="storage-bar">
+                    <div class="storage-fill" id="storageFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-filter="all">
+                            <i class="fas fa-folder"></i>
+                            <span>All Files</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-filter="image">
+                            <i class="fas fa-image"></i>
+                            <span>Photos</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-filter="video">
+                            <i class="fas fa-video"></i>
+                            <span>Videos</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-filter="document">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-filter="audio">
+                            <i class="fas fa-music"></i>
+                            <span>Audio</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-filter="other">
+                            <i class="fas fa-file"></i>
+                            <span>Other</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1 class="content-title" id="contentTitle">All Files</h1>
+                <button class="upload-btn" id="uploadBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>Upload Files</span>
+                </button>
+            </div>
+
+            <div id="fileGrid" class="file-grid">
+                <!-- Files will be dynamically added here -->
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-folder-open"></i>
+                <h3>No files yet</h3>
+                <p>Upload your first file to get started</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Upload Files</h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p class="upload-text">Drag and drop files here or click to browse</p>
+                <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                    Supported formats: Images, Videos, Documents, Audio
+                </p>
+                <input type="file" id="fileInput" class="file-input" multiple accept="*/*">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">File uploaded successfully!</span>
+    </div>
+
+    <script>
+        // File Storage System
+        class FileStorage {
+            constructor() {
+                this.files = JSON.parse(localStorage.getItem('cloudVaultFiles')) || [];
+                this.currentFilter = 'all';
+                this.maxStorage = 1024 * 1024 * 1024; // 1GB
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.renderFiles();
+                this.updateStorageInfo();
+                this.initTheme();
+            }
+
+            initTheme() {
+                const savedTheme = localStorage.getItem('cloudVaultTheme');
+                const themeToggle = document.getElementById('themeToggle');
+                const themeIcon = themeToggle.querySelector('i');
+                
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+                
+                themeToggle.addEventListener('click', () => {
+                    document.body.classList.toggle('dark-theme');
+                    
+                    if (document.body.classList.contains('dark-theme')) {
+                        themeIcon.classList.remove('fa-sun');
+                        themeIcon.classList.add('fa-moon');
+                        localStorage.setItem('cloudVaultTheme', 'dark');
+                    } else {
+                        themeIcon.classList.remove('fa-moon');
+                        themeIcon.classList.add('fa-sun');
+                        localStorage.setItem('cloudVaultTheme', 'light');
+                    }
+                });
+            }
+
+            setupEventListeners() {
+                // Upload button
+                document.getElementById('uploadBtn').addEventListener('click', () => {
+                    document.getElementById('uploadModal').classList.add('active');
+                });
+
+                // Close modal
+                document.getElementById('closeModal').addEventListener('click', () => {
+                    document.getElementById('uploadModal').classList.remove('active');
+                });
+
+                // Upload area click
+                document.getElementById('uploadArea').addEventListener('click', () => {
+                    document.getElementById('fileInput').click();
+                });
+
+                // File input change
+                document.getElementById('fileInput').addEventListener('change', (e) => {
+                    this.handleFiles(e.target.files);
+                });
+
+                // Drag and drop
+                const uploadArea = document.getElementById('uploadArea');
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    this.handleFiles(e.dataTransfer.files);
+                });
+
+                // Navigation filters
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                        this.currentFilter = link.dataset.filter;
+                        this.updateContentTitle();
+                        this.renderFiles();
+                    });
+                });
+
+                // Search
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.searchFiles(e.target.value);
+                });
+
+                // Close modal on outside click
+                document.getElementById('uploadModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'uploadModal') {
+                        document.getElementById('uploadModal').classList.remove('active');
+                    }
+                });
+            }
+
+            handleFiles(fileList) {
+                const files = Array.from(fileList);
+                let totalSize = 0;
+                
+                files.forEach(file => {
+                    totalSize += file.size;
+                });
+
+                const usedStorage = this.files.reduce((sum, file) => sum + file.size, 0);
+                
+                if (usedStorage + totalSize > this.maxStorage) {
+                    this.showToast('Not enough storage space!', 'error');
+                    return;
+                }
+
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const fileData = {
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            size: file.size,
+                            type: this.getFileType(file.type),
+                            data: e.target.result,
+                            uploadDate: new Date().toISOString()
+                        };
+                        
+                        this.files.push(fileData);
+                        this.saveToStorage();
+                        this.renderFiles();
+                        this.updateStorageInfo();
+                        this.showToast(`${file.name} uploaded successfully!`, 'success');
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                document.getElementById('uploadModal').classList.remove('active');
+                document.getElementById('fileInput').value = '';
+            }
+
+            getFileType(mimeType) {
+                if (mimeType.startsWith('image/')) return 'image';
+                if (mimeType.startsWith('video/')) return 'video';
+                if (mimeType.startsWith('audio/')) return 'audio';
+                if (mimeType.includes('pdf') || mimeType.includes('document') || 
+                    mimeType.includes('text') || mimeType.includes('spreadsheet') || 
+                    mimeType.includes('presentation')) return 'document';
+                return 'other';
+            }
+
+            getFileIcon(type) {
+                const icons = {
+                    image: 'fa-image',
+                    video: 'fa-video',
+                    audio: 'fa-music',
+                    document: 'fa-file-alt',
+                    other: 'fa-file'
+                };
+                return icons[type] || 'fa-file';
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            renderFiles() {
+                const fileGrid = document.getElementById('fileGrid');
+                const emptyState = document.getElementById('emptyState');
+                
+                let filteredFiles = this.files;
+                if (this.currentFilter !== 'all') {
+                    filteredFiles = this.files.filter(file => file.type === this.currentFilter);
+                }
+
+                if (filteredFiles.length === 0) {
+                    fileGrid.style.display = 'none';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                fileGrid.style.display = 'grid';
+                emptyState.style.display = 'none';
+
+                fileGrid.innerHTML = filteredFiles.map(file => `
+                    <div class="file-card" data-id="${file.id}">
+                        <div class="file-preview">
+                            ${file.type === 'image' ? 
+                                `<img src="${file.data}" alt="${file.name}">` :
+                                file.type === 'video' ?
+                                `<video src="${file.data}" controls></video>` :
+                                `<i class="fas ${this.getFileIcon(file.type)} file-icon"></i>`
+                            }
+                        </div>
+                        <div class="file-info">
+                            <div class="file-name" title="${file.name}">${file.name}</div>
+                            <div class="file-size">${this.formatFileSize(file.size)}</div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="action-btn download" onclick="fileStorage.downloadFile('${file.id}')" title="Download">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="fileStorage.deleteFile('${file.id}')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            deleteFile(fileId) {
+                if (confirm('Are you sure you want to delete this file?')) {
+                    this.files = this.files.filter(file => file.id != fileId);
+                    this.saveToStorage();
+                    this.renderFiles();
+                    this.updateStorageInfo();
+                    this.showToast('File deleted successfully!', 'success');
+                }
+            }
+
+            downloadFile(fileId) {
+                const file = this.files.find(f => f.id == fileId);
+                if (file) {
+                    const link = document.createElement('a');
+                    link.href = file.data;
+                    link.download = file.name;
+                    link.click();
+                    this.showToast('Download started!', 'success');
+                }
+            }
+
+            searchFiles(query) {
+                const fileCards = document.querySelectorAll('.file-card');
+                const lowerQuery = query.toLowerCase();
+
+                fileCards.forEach(card => {
+                    const fileName = card.querySelector('.file-name').textContent.toLowerCase();
+                    if (fileName.includes(lowerQuery)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            updateStorageInfo() {
+                const usedStorage = this.files.reduce((sum, file) => sum + file.size, 0);
+                const percentage = (usedStorage / this.maxStorage) * 100;
+                
+                document.getElementById('storageFill').style.width = `${percentage}%`;
+                document.getElementById('storageText').textContent = 
+                    `${this.formatFileSize(usedStorage)} of 1 GB used`;
+            }
+
+            updateContentTitle() {
+                const titles = {
+                    all: 'All Files',
+                    image: 'Photos',
+                    video: 'Videos',
+                    document: 'Documents',
+                    audio: 'Audio',
+                    other: 'Other Files'
+                };
+                document.getElementById('contentTitle').textContent = titles[this.currentFilter];
+            }
+
+            saveToStorage() {
+                localStorage.setItem('cloudVaultFiles', JSON.stringify(this.files));
+            }
+
+            showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const toastMessage = document.getElementById('toastMessage');
+                const icon = toast.querySelector('i');
+                
+                toast.className = `toast ${type}`;
+                toastMessage.textContent = message;
+                
+                if (type === 'success') {
+                    icon.className = 'fas fa-check-circle';
+                } else {
+                    icon.className = 'fas fa-exclamation-circle';
+                }
+                
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize the application
+        const fileStorage = new FileStorage();
+    </script>
+</body>
+</html>
